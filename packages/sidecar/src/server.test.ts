@@ -423,8 +423,9 @@ describe('SidecarServer', () => {
         body: JSON.stringify({ secretName: 'test' }),
       });
       expect(res.status).toBe(500);
-      const json = (await res.json()) as { success: boolean };
+      const json = (await res.json()) as { success: boolean; error: string };
       expect(json.success).toBe(false);
+      expect(json.error).toBe('Rotation failed');
     } finally {
       await server.stop();
     }
@@ -660,7 +661,7 @@ describe('SidecarServer', () => {
       const res = await fetch(`http://127.0.0.1:${port}/secrets/mysecret`);
       expect(res.status).toBe(500);
       const json = (await res.json()) as { error: string };
-      expect(json.error).toBe('unexpected error');
+      expect(json.error).toBe('Internal server error');
     } finally {
       await server.stop();
     }

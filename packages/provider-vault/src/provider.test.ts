@@ -357,6 +357,17 @@ describe('VaultProvider', () => {
     });
   });
 
+  it('normalizes repeated mount path separators', async () => {
+    const { provider, client } = createProvider('///custom//vault///path///');
+    client.write.mockResolvedValueOnce({});
+
+    await provider.createSecret('test-secret', 'value');
+
+    expect(client.write).toHaveBeenCalledWith('custom/vault/path/data/test-secret', {
+      data: { value: 'value' },
+    });
+  });
+
   describe('constructor with token', () => {
     it('passes token when token is provided in config', () => {
       const _provider = new VaultProvider({
