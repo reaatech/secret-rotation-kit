@@ -17,6 +17,7 @@ install (cache) → audit → format → lint → typecheck → build → test (
 ```
 
 Key features:
+
 - Dependency caching with `actions/cache@v4`
 - Test matrix across Node 20 and 22
 - Build artifact upload/download between jobs
@@ -39,6 +40,7 @@ First publish from local laptop. Key steps:
 1. Generate `NPM_TOKEN` with "All packages and scopes" granular access
 2. Add token to GitHub repository secrets
 3. Manual first publish from local laptop:
+
    ```bash
    cd packages/<name>
    pnpm publish --access public --no-git-checks --otp=<code>
@@ -48,10 +50,10 @@ First publish from local laptop. Key steps:
 
 ## Required GitHub Secrets
 
-| Secret | Purpose |
-|--------|---------|
-| `NPM_TOKEN` | npm publish (granular access token) |
-| `GITHUB_TOKEN` | Auto-provided by Actions |
+| Secret         | Purpose                             |
+| -------------- | ----------------------------------- |
+| `NPM_TOKEN`    | npm publish (granular access token) |
+| `GITHUB_TOKEN` | Auto-provided by Actions            |
 
 ## Docker
 
@@ -65,15 +67,16 @@ FROM node:22-alpine AS base
 ```
 
 Docker Compose in `docker/docker-compose.yml` includes:
+
 - `sidecar` — the rotation sidecar server
 - `prometheus` — metrics collection
 - `grafana` — metrics visualization
 
 ## Important Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `srk_rotate_requests_total` | Counter | Total rotation requests |
+| Metric                      | Type    | Description              |
+| --------------------------- | ------- | ------------------------ |
+| `srk_rotate_requests_total` | Counter | Total rotation requests  |
 | `srk_rotate_failures_total` | Counter | Failed rotation requests |
 
 The sidecar exposes these at `GET /metrics` in Prometheus format.

@@ -120,13 +120,16 @@ export async function main(): Promise<void> {
 
   const server = new SidecarServer({
     port: Number.parseInt(process.env.PORT ?? process.env.SRK_PORT ?? '8080', 10),
-    host: process.env.SRK_HOST ?? '0.0.0.0',
+    host: process.env.SRK_HOST ?? '127.0.0.1',
     manager,
     eventEmitter,
     metrics,
     logger,
     ...(process.env.SRK_CORS_ORIGIN && { corsOrigin: process.env.SRK_CORS_ORIGIN }),
     ...(process.env.SRK_AUTH_TOKEN && { authToken: process.env.SRK_AUTH_TOKEN }),
+    ...(process.env.SRK_ALLOWED_HOSTS && {
+      allowedHosts: process.env.SRK_ALLOWED_HOSTS.split(',').map((host) => host.trim()),
+    }),
   });
 
   await server.start();

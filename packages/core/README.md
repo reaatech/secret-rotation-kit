@@ -69,31 +69,31 @@ The primary entry point. Wires together provider, key store, verifier, rate limi
 
 #### Constructor Options
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `providerInstance` | `SecretProvider` | (required) | Provider adapter instance |
-| `keyStore` | `KeyStore` | `InMemoryKeyStore` | Key storage backend |
-| `verifier` | `PropagationVerifier` | `PollingPropagationVerifier` | Propagation verification strategy |
-| `eventEmitter` | `EventEmitter` | `InMemoryEventEmitter` | Event bus for lifecycle events |
-| `logger` | `Logger` | — | Structured logger |
-| `rotationIntervalMs` | `number` | — | Auto-rotation interval (disabled if omitted) |
-| `verificationTimeoutMs` | `number` | `30000` | Default verification timeout |
-| `minConsumerCoverage` | `number` | `1.0` | Minimum consumer coverage ratio (0–1) |
-| `rateLimiter` | `RateLimiter` | `RateLimiter()` | Per-secret rate limiter |
-| `validateInputs` | `boolean` | `true` | Enable input validation |
-| `rollback` | `object` | `{ enabled: true }` | Rollback manager configuration |
+| Property                | Type                  | Default                      | Description                                  |
+| ----------------------- | --------------------- | ---------------------------- | -------------------------------------------- |
+| `providerInstance`      | `SecretProvider`      | (required)                   | Provider adapter instance                    |
+| `keyStore`              | `KeyStore`            | `InMemoryKeyStore`           | Key storage backend                          |
+| `verifier`              | `PropagationVerifier` | `PollingPropagationVerifier` | Propagation verification strategy            |
+| `eventEmitter`          | `EventEmitter`        | `InMemoryEventEmitter`       | Event bus for lifecycle events               |
+| `logger`                | `Logger`              | —                            | Structured logger                            |
+| `rotationIntervalMs`    | `number`              | —                            | Auto-rotation interval (disabled if omitted) |
+| `verificationTimeoutMs` | `number`              | `30000`                      | Default verification timeout                 |
+| `minConsumerCoverage`   | `number`              | `1.0`                        | Minimum consumer coverage ratio (0–1)        |
+| `rateLimiter`           | `RateLimiter`         | `RateLimiter()`              | Per-secret rate limiter                      |
+| `validateInputs`        | `boolean`             | `true`                       | Enable input validation                      |
+| `rollback`              | `object`              | `{ enabled: true }`          | Rollback manager configuration               |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
+| Method                         | Description                                         |
+| ------------------------------ | --------------------------------------------------- |
 | `rotate(secretName, options?)` | Execute a single rotation, returns `RotationResult` |
-| `start(secretNames)` | Begin automatic rotation on a fixed interval |
-| `stop()` | Stop automatic rotation |
-| `getState(secretName)` | Get current `RotationState` for a secret |
-| `events` | Access the underlying `EventEmitter` |
-| `providerInstance` | Access the underlying `SecretProvider` |
-| `limiter` | Access the rate limiter |
+| `start(secretNames)`           | Begin automatic rotation on a fixed interval        |
+| `stop()`                       | Stop automatic rotation                             |
+| `getState(secretName)`         | Get current `RotationState` for a secret            |
+| `events`                       | Access the underlying `EventEmitter`                |
+| `providerInstance`             | Access the underlying `SecretProvider`              |
+| `limiter`                      | Access the rate limiter                             |
 
 ### `RotationWorkflow`
 
@@ -116,14 +116,14 @@ pending → active → expired → revoked
                       ↘ failed
 ```
 
-| Method | Description |
-|--------|-------------|
-| `create(options)` | Create a new pending key |
-| `activate(secretName, keyId)` | Promote pending → active (old active → expired) |
-| `expire(secretName, keyId)` | Force a key to expired |
-| `revoke(secretName, keyId, reason)` | Revoke a key (terminal state) |
-| `markFailed(secretName, keyId, error)` | Mark as failed (terminal state) |
-| `getState(secretName)` | Get `RotationState` summary |
+| Method                                 | Description                                     |
+| -------------------------------------- | ----------------------------------------------- |
+| `create(options)`                      | Create a new pending key                        |
+| `activate(secretName, keyId)`          | Promote pending → active (old active → expired) |
+| `expire(secretName, keyId)`            | Force a key to expired                          |
+| `revoke(secretName, keyId, reason)`    | Revoke a key (terminal state)                   |
+| `markFailed(secretName, keyId, error)` | Mark as failed (terminal state)                 |
+| `getState(secretName)`                 | Get `RotationState` summary                     |
 
 ### Verification
 
@@ -148,37 +148,37 @@ const verifier = new ActivePropagationVerifier(provider, consumerRegistry, {
 
 ### Resilience
 
-| Export | Description |
-|--------|-------------|
-| `RetryHandler` | Exponential backoff with full jitter: `maxRetries`, `backoffMultiplier`, `initialDelayMs`, `maxDelayMs` |
-| `CircuitBreaker` | Fault tolerance: closed → open → half-open. Configurable failure/success thresholds and reset timeout |
-| `RollbackManager` | Automatic rollback: cancels provider session, marks key as failed, reactivates previous key |
-| `KeyWindowManager` | Overlap management: old and new keys valid simultaneously for `overlapPeriodMs` |
-| `RateLimiter` | Per-secret token-bucket rate limiter: configurable burst and window |
+| Export             | Description                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `RetryHandler`     | Exponential backoff with full jitter: `maxRetries`, `backoffMultiplier`, `initialDelayMs`, `maxDelayMs` |
+| `CircuitBreaker`   | Fault tolerance: closed → open → half-open. Configurable failure/success thresholds and reset timeout   |
+| `RollbackManager`  | Automatic rollback: cancels provider session, marks key as failed, reactivates previous key             |
+| `KeyWindowManager` | Overlap management: old and new keys valid simultaneously for `overlapPeriodMs`                         |
+| `RateLimiter`      | Per-secret token-bucket rate limiter: configurable burst and window                                     |
 
 ### Key Storage
 
-| Export | Description |
-|--------|-------------|
-| `InMemoryKeyStore` | Thread-safe `Map`-backed store with per-key locking |
+| Export               | Description                                                              |
+| -------------------- | ------------------------------------------------------------------------ |
+| `InMemoryKeyStore`   | Thread-safe `Map`-backed store with per-key locking                      |
 | `FileSystemKeyStore` | One JSON file per secret, atomic writes, optional AES-256-GCM encryption |
 
 ### Key Generation
 
-| Export | Description |
-|--------|-------------|
+| Export                      | Description                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CryptographicKeyGenerator` | `crypto.randomBytes`-based generation. Supports `base64`, `hex`, `pem`, `raw` formats. AES-256-GCM encrypt/decrypt. Buffers zeroed after use. |
 
 ### Events
 
-| Event Type | When |
-|------------|------|
-| `key_generated` | New cryptographic key material created |
-| `key_propagated` | Key stored in the provider |
-| `key_verified` | Propagation confirmed by verifier |
-| `key_activated` | New key promoted to active (previous → expired) |
-| `key_revoked` | Old key revoked |
-| `rotation_failed` | Rotation failed with stage and retry hint |
+| Event Type        | When                                            |
+| ----------------- | ----------------------------------------------- |
+| `key_generated`   | New cryptographic key material created          |
+| `key_propagated`  | Key stored in the provider                      |
+| `key_verified`    | Propagation confirmed by verifier               |
+| `key_activated`   | New key promoted to active (previous → expired) |
+| `key_revoked`     | Old key revoked                                 |
+| `rotation_failed` | Rotation failed with stage and retry hint       |
 
 ## Related Packages
 

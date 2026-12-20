@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   sidecar:
@@ -6,25 +6,28 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     ports:
-      - '8080:8080'
+      - "8080:8080"
     environment:
       - PORT=8080
+      - SRK_HOST=0.0.0.0
+      - SRK_AUTH_TOKEN=${SRK_AUTH_TOKEN:-compose-local-only-token}
+      - SRK_ALLOWED_HOSTS=localhost,127.0.0.1
 
   prometheus:
     image: prom/prometheus:v2.55.0
     ports:
-      - '9090:9090'
+      - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
 
   grafana:
     image: grafana/grafana:11.3.0
     ports:
-      - '3001:3000'
+      - "3001:3000"
     volumes:
       - grafana-data:/var/lib/grafana
     environment:

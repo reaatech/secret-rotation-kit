@@ -94,7 +94,9 @@ manager.events.on('key_activated', (event) => {
 });
 
 manager.events.on('rotation_failed', (event) => {
-  console.error(`Rotation failed for ${event.secretName}: ${event.canRetry ? 'retryable' : 'fatal'}`);
+  console.error(
+    `Rotation failed for ${event.secretName}: ${event.canRetry ? 'retryable' : 'fatal'}`,
+  );
 });
 
 // Manual rotation
@@ -132,16 +134,16 @@ pnpm --filter @reaatech/secret-rotation-examples start:in-memory
 
 ## Packages
 
-| Package | Description |
-| ------- | ----------- |
-| [`@reaatech/secret-rotation-core`](./packages/core) | Rotation engine with verification, resilience, and key lifecycle management |
-| [`@reaatech/secret-rotation-types`](./packages/types) | Shared type definitions, interfaces, and error classes |
-| [`@reaatech/secret-rotation-observability`](./packages/observability) | Structured JSON logging and Prometheus-format metrics |
-| [`@reaatech/secret-rotation-provider-aws`](./packages/provider-aws) | AWS Secrets Manager adapter |
-| [`@reaatech/secret-rotation-provider-gcp`](./packages/provider-gcp) | GCP Secret Manager adapter |
-| [`@reaatech/secret-rotation-provider-vault`](./packages/provider-vault) | HashiCorp Vault KV v2 adapter |
-| [`@reaatech/secret-rotation-provider-vercel`](./packages/provider-vercel) | Vercel project environment variable adapter (no SDK) |
-| [`@reaatech/secret-rotation-sidecar`](./packages/sidecar) | HTTP sidecar server with REST API and SSE streaming |
+| Package                                                                   | Description                                                                 |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`@reaatech/secret-rotation-core`](./packages/core)                       | Rotation engine with verification, resilience, and key lifecycle management |
+| [`@reaatech/secret-rotation-types`](./packages/types)                     | Shared type definitions, interfaces, and error classes                      |
+| [`@reaatech/secret-rotation-observability`](./packages/observability)     | Structured JSON logging and Prometheus-format metrics                       |
+| [`@reaatech/secret-rotation-provider-aws`](./packages/provider-aws)       | AWS Secrets Manager adapter                                                 |
+| [`@reaatech/secret-rotation-provider-gcp`](./packages/provider-gcp)       | GCP Secret Manager adapter                                                  |
+| [`@reaatech/secret-rotation-provider-vault`](./packages/provider-vault)   | HashiCorp Vault KV v2 adapter                                               |
+| [`@reaatech/secret-rotation-provider-vercel`](./packages/provider-vercel) | Vercel project environment variable adapter (no SDK)                        |
+| [`@reaatech/secret-rotation-sidecar`](./packages/sidecar)                 | HTTP sidecar server with REST API and SSE streaming                         |
 
 ## Documentation
 

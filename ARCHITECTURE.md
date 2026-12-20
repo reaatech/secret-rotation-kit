@@ -145,21 +145,21 @@ Each step emits a typed event via the `EventEmitter`.
 
 ### Verification Strategies
 
-| Strategy | Class | Mechanism |
-|----------|-------|-----------|
-| Provider polling | `PollingPropagationVerifier` | Polls the provider in a loop until the new version is readable |
-| Active consumer | `ActivePropagationVerifier` | HTTP health/version checks against registered consumers |
-| Passive (planned) | — | Monitors consumer key usage and error rates |
+| Strategy          | Class                        | Mechanism                                                      |
+| ----------------- | ---------------------------- | -------------------------------------------------------------- |
+| Provider polling  | `PollingPropagationVerifier` | Polls the provider in a loop until the new version is readable |
+| Active consumer   | `ActivePropagationVerifier`  | HTTP health/version checks against registered consumers        |
+| Passive (planned) | —                            | Monitors consumer key usage and error rates                    |
 
 ### Resilience Patterns
 
-| Component | Pattern | Purpose |
-|-----------|---------|---------|
-| `RetryHandler` | Exponential backoff + full jitter | Transient failures during verification |
-| `CircuitBreaker` | Closed → Open → Half-Open | Fault tolerance for external calls |
-| `RollbackManager` | Automatic rollback | Cancel provider session, mark key failed, reactivate previous key |
-| `KeyWindowManager` | Overlapping windows | Old and new keys valid simultaneously for configurable overlap |
-| `RateLimiter` | Token bucket per secret | Prevent rotation flooding |
+| Component          | Pattern                           | Purpose                                                           |
+| ------------------ | --------------------------------- | ----------------------------------------------------------------- |
+| `RetryHandler`     | Exponential backoff + full jitter | Transient failures during verification                            |
+| `CircuitBreaker`   | Closed → Open → Half-Open         | Fault tolerance for external calls                                |
+| `RollbackManager`  | Automatic rollback                | Cancel provider session, mark key failed, reactivate previous key |
+| `KeyWindowManager` | Overlapping windows               | Old and new keys valid simultaneously for configurable overlap    |
+| `RateLimiter`      | Token bucket per secret           | Prevent rotation flooding                                         |
 
 ### Key Lifecycle State Machine
 
@@ -185,24 +185,25 @@ Each step emits a typed event via the `EventEmitter`.
 
 ### Event System
 
-| Event | When |
-|-------|------|
-| `key_generated` | New key material created |
-| `key_propagated` | Key stored in provider |
-| `key_verified` | Propagation confirmed by verifier |
-| `key_activated` | New key promoted to active |
-| `key_revoked` | Old key revoked |
+| Event             | When                                      |
+| ----------------- | ----------------------------------------- |
+| `key_generated`   | New key material created                  |
+| `key_propagated`  | Key stored in provider                    |
+| `key_verified`    | Propagation confirmed by verifier         |
+| `key_activated`   | New key promoted to active                |
+| `key_revoked`     | Old key revoked                           |
 | `rotation_failed` | Rotation failed with retry hint and stage |
 
 Events are emitted via the `EventEmitter` interface. Two implementations:
+
 - `InMemoryEventEmitter` — in-process event bus with bounded history replay
 - `EventStore` — disk-persisted JSON-lines event log with date-range replay
 
 ### Key Storage Backends
 
-| Backend | Use Case |
-|---------|----------|
-| `InMemoryKeyStore` | Development, testing, single-process |
+| Backend              | Use Case                                                            |
+| -------------------- | ------------------------------------------------------------------- |
+| `InMemoryKeyStore`   | Development, testing, single-process                                |
 | `FileSystemKeyStore` | Persistent, single-file-per-secret, optional AES-256-GCM encryption |
 
 ## Types Package: `@reaatech/secret-rotation-types`
@@ -210,6 +211,7 @@ Events are emitted via the `EventEmitter` interface. Two implementations:
 The foundation package. Contains all shared type definitions, abstract interfaces, and error classes. Zero runtime dependencies.
 
 Key exports:
+
 - **Core types:** `SecretKey`, `KeyStatus`, `RotationState`, `RotationEvent`, `RotationSession`
 - **Verification types:** `Consumer`, `VerificationResult`, `RetryPolicy`, `VerificationOptions`
 - **Config types:** `RotationConfig`, `SchedulingConfig`, `VerificationConfig`, `KeyWindowConfig`
@@ -222,26 +224,29 @@ Key exports:
 
 Standalone observability layer. Depends only on `types`.
 
-| Export | Description |
-|--------|-------------|
-| `LoggerService` | Structured JSON logger (newline-delimited to stderr) with level filtering |
-| `MetricsService` | Prometheus-format metrics: `Counter`, `Gauge`, `Histogram`, `Summary` |
+| Export           | Description                                                               |
+| ---------------- | ------------------------------------------------------------------------- |
+| `LoggerService`  | Structured JSON logger (newline-delimited to stderr) with level filtering |
+| `MetricsService` | Prometheus-format metrics: `Counter`, `Gauge`, `Histogram`, `Summary`     |
 
 ## Provider Packages
 
 Each provider implements the `SecretProvider` interface from `types`. Providers optionally self-register via `registerProvider()` on import.
 
 ### AWS (`@reaatech/secret-rotation-provider-aws`)
+
 - Uses `@aws-sdk/client-secrets-manager` v3
 - Rotation via native version stages: `AWSCURRENT`, `AWSPENDING`, `AWSPREVIOUS`
 - Supports custom endpoints (LocalStack)
 
 ### GCP (`@reaatech/secret-rotation-provider-gcp`)
+
 - Uses `@google-cloud/secret-manager`
 - Rotation via secret labels: `rotation-status`, `pending-version`
 - Supports custom API endpoints
 
 ### Vault (`@reaatech/secret-rotation-provider-vault`)
+
 - Dynamic `node-vault` loading via `createRequire` for ESM compatibility
 - KV v2 backend with automatic versioning
 - Token and AppRole authentication
@@ -250,13 +255,13 @@ Each provider implements the `SecretProvider` interface from `types`. Providers 
 
 HTTP server built on Node.js `http.createServer`. No framework dependencies.
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/rotate` | POST | Trigger a secret rotation |
-| `/secrets/:name` | GET | Get rotation state for a secret |
-| `/health` | GET | Health check |
-| `/metrics` | GET | Prometheus metrics |
-| `/events` | GET | SSE event stream |
+| Endpoint         | Method | Description                     |
+| ---------------- | ------ | ------------------------------- |
+| `/rotate`        | POST   | Trigger a secret rotation       |
+| `/secrets/:name` | GET    | Get rotation state for a secret |
+| `/health`        | GET    | Health check                    |
+| `/metrics`       | GET    | Prometheus metrics              |
+| `/events`        | GET    | SSE event stream                |
 
 Features: bearer auth on write endpoints, CORS support, built-in Prometheus metric counters.
 
@@ -315,12 +320,12 @@ pnpm test:coverage # with coverage reports
 
 ## Build & Toolchain
 
-| Tool | Purpose |
-|------|---------|
-| pnpm | Package manager with workspace support |
-| Turborepo | Task orchestration and caching |
-| tsup | Per-package build (CJS + ESM + DTS) |
-| Biome | Linting and formatting (no ESLint/Prettier) |
-| Vitest | Test runner |
-| Changesets | Versioning and changelog generation |
-| GitHub Actions | CI/CD pipeline |
+| Tool           | Purpose                                     |
+| -------------- | ------------------------------------------- |
+| pnpm           | Package manager with workspace support      |
+| Turborepo      | Task orchestration and caching              |
+| tsup           | Per-package build (CJS + ESM + DTS)         |
+| Biome          | Linting and formatting (no ESLint/Prettier) |
+| Vitest         | Test runner                                 |
+| Changesets     | Versioning and changelog generation         |
+| GitHub Actions | CI/CD pipeline                              |

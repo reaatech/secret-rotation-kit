@@ -63,21 +63,22 @@ This is also the default entry point of the published Docker image
 
 ### Environment variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `SRK_PROVIDER` | (required) | Provider to load: `aws`, `gcp`, `vault`, or `vercel` |
-| `PORT` / `SRK_PORT` | `8080` | HTTP port |
-| `SRK_HOST` | `0.0.0.0` | Bind address |
-| `SRK_AUTH_TOKEN` | — | Bearer token for write endpoints |
-| `SRK_CORS_ORIGIN` | `http://localhost:*` | Allowed CORS origin |
-| `SRK_LOG_LEVEL` | `info` | `debug` \| `info` \| `warn` \| `error` |
-| `SRK_LOG_STRUCTURED` | `true` | Emit JSON logs (`false` for human-readable) |
-| `SRK_ROTATION_INTERVAL_MS` | — | Enable scheduled rotation at this interval |
-| `SRK_SECRETS` | — | Comma-separated secrets to auto-rotate (needs the interval) |
-| `SRK_AWS_REGION` / `SRK_AWS_ENDPOINT` | — | AWS provider config |
-| `SRK_GCP_PROJECT_ID` / `SRK_GCP_ENDPOINT` | — | GCP provider config |
-| `SRK_VAULT_URL` / `SRK_VAULT_MOUNT` / `SRK_VAULT_TOKEN` | — | Vault provider config |
-| `SRK_VERCEL_TOKEN` / `SRK_VERCEL_PROJECT_ID` / `SRK_VERCEL_TEAM_ID` / `SRK_VERCEL_TARGET` | — | Vercel provider config (`SRK_VERCEL_TARGET` is comma-separated) |
+| Variable                                                                                  | Default              | Description                                                     |
+| ----------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------- |
+| `SRK_PROVIDER`                                                                            | (required)           | Provider to load: `aws`, `gcp`, `vault`, or `vercel`            |
+| `PORT` / `SRK_PORT`                                                                       | `8080`               | HTTP port                                                       |
+| `SRK_HOST`                                                                                | `127.0.0.1`          | Bind address; non-loopback requires auth                        |
+| `SRK_AUTH_TOKEN`                                                                          | —                    | Bearer token for rotation, state, and event endpoints           |
+| `SRK_ALLOWED_HOSTS`                                                                       | —                    | Additional comma-separated Host/Origin hostnames                |
+| `SRK_CORS_ORIGIN`                                                                         | `http://localhost:*` | Allowed CORS origin                                             |
+| `SRK_LOG_LEVEL`                                                                           | `info`               | `debug` \| `info` \| `warn` \| `error`                          |
+| `SRK_LOG_STRUCTURED`                                                                      | `true`               | Emit JSON logs (`false` for human-readable)                     |
+| `SRK_ROTATION_INTERVAL_MS`                                                                | —                    | Enable scheduled rotation at this interval                      |
+| `SRK_SECRETS`                                                                             | —                    | Comma-separated secrets to auto-rotate (needs the interval)     |
+| `SRK_AWS_REGION` / `SRK_AWS_ENDPOINT`                                                     | —                    | AWS provider config                                             |
+| `SRK_GCP_PROJECT_ID` / `SRK_GCP_ENDPOINT`                                                 | —                    | GCP provider config                                             |
+| `SRK_VAULT_URL` / `SRK_VAULT_MOUNT` / `SRK_VAULT_TOKEN`                                   | —                    | Vault provider config                                           |
+| `SRK_VERCEL_TOKEN` / `SRK_VERCEL_PROJECT_ID` / `SRK_VERCEL_TEAM_ID` / `SRK_VERCEL_TARGET` | —                    | Vercel provider config (`SRK_VERCEL_TARGET` is comma-separated) |
 
 The process handles `SIGTERM`/`SIGINT` for graceful shutdown (stops scheduled
 rotation, then closes the server and SSE connections).
@@ -94,56 +95,58 @@ new SidecarServer(options: SidecarOptions)
 
 #### `SidecarOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `manager` | `RotationManager` | (required) | Rotation manager instance |
-| `port` | `number` | `8080` | HTTP server port |
-| `host` | `string` | `"127.0.0.1"` | Bind address |
-| `eventEmitter` | `EventEmitter` | — | Event source for SSE streaming |
-| `metrics` | `MetricsService` | `MetricsService()` | Metrics collector |
-| `logger` | `Logger` | — | Structured logger |
-| `corsOrigin` | `string` | `"http://localhost:*"` | Allowed CORS origin |
-| `authToken` | `string` | — | Bearer token for write endpoint auth |
+| Property            | Type              | Default                | Description                          |
+| ------------------- | ----------------- | ---------------------- | ------------------------------------ |
+| `manager`           | `RotationManager` | (required)             | Rotation manager instance            |
+| `port`              | `number`          | `8080`                 | HTTP server port                     |
+| `host`              | `string`          | `"127.0.0.1"`          | Bind address                         |
+| `eventEmitter`      | `EventEmitter`    | —                      | Event source for SSE streaming       |
+| `metrics`           | `MetricsService`  | `MetricsService()`     | Metrics collector                    |
+| `logger`            | `Logger`          | —                      | Structured logger                    |
+| `corsOrigin`        | `string`          | `"http://localhost:*"` | Allowed CORS origin                  |
+| `authToken`         | `string`          | —                      | Bearer token for sensitive endpoints |
+| `allowedHosts`      | `string[]`        | —                      | Additional Host/Origin hostnames     |
+| `requestsPerMinute` | `number`          | `600`                  | Global HTTP request limit            |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `start()` | `Promise<void>` | Start the HTTP server |
-| `stop()` | `Promise<void>` | Stop the server and close SSE connections |
-| `address` | `string` | Server address as `http://host:port` |
-| `listeningPort` | `number` | Actual port (useful when port is set to 0) |
+| Method          | Returns         | Description                                |
+| --------------- | --------------- | ------------------------------------------ |
+| `start()`       | `Promise<void>` | Start the HTTP server                      |
+| `stop()`        | `Promise<void>` | Stop the server and close SSE connections  |
+| `address`       | `string`        | Server address as `http://host:port`       |
+| `listeningPort` | `number`        | Actual port (useful when port is set to 0) |
 
 ### Endpoints
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| `POST` | `/rotate` | Bearer | Trigger a secret rotation. Body: `{ "secretName": "...", "force": false }` |
-| `GET` | `/secrets/:name` | Bearer | Get rotation state for a secret |
-| `GET` | `/health` | — | Health check. Returns `{ status: "healthy", timestamp, uptime }` |
-| `GET` | `/metrics` | — | Prometheus-format metrics |
-| `GET` | `/events` | — | SSE event stream |
-| `OPTIONS` | `*` | — | CORS preflight |
+| Method    | Path             | Auth   | Description                                                                |
+| --------- | ---------------- | ------ | -------------------------------------------------------------------------- |
+| `POST`    | `/rotate`        | Bearer | Trigger a secret rotation. Body: `{ "secretName": "...", "force": false }` |
+| `GET`     | `/secrets/:name` | Bearer | Get rotation state for a secret                                            |
+| `GET`     | `/health`        | —      | Health check. Returns `{ status: "healthy", timestamp, uptime }`           |
+| `GET`     | `/metrics`       | —      | Prometheus-format metrics                                                  |
+| `GET`     | `/events`        | —      | SSE event stream                                                           |
+| `OPTIONS` | `*`              | —      | CORS preflight                                                             |
 
 ### SSE Events
 
 Connected clients receive typed events:
 
-| Event Type | When |
-|------------|------|
-| `key_generated` | New key material created |
-| `key_propagated` | Key stored in provider |
-| `key_verified` | Propagation confirmed |
-| `key_activated` | New key became active |
-| `rotation_failed` | Rotation failed |
+| Event Type        | When                     |
+| ----------------- | ------------------------ |
+| `key_generated`   | New key material created |
+| `key_propagated`  | Key stored in provider   |
+| `key_verified`    | Propagation confirmed    |
+| `key_activated`   | New key became active    |
+| `rotation_failed` | Rotation failed          |
 
 ### Built-in Metrics
 
 The sidecar automatically tracks:
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `srk_rotate_requests_total` | Counter | Total rotation requests |
+| Metric                      | Type    | Description              |
+| --------------------------- | ------- | ------------------------ |
+| `srk_rotate_requests_total` | Counter | Total rotation requests  |
 | `srk_rotate_failures_total` | Counter | Failed rotation requests |
 
 ## Usage Patterns
@@ -157,7 +160,7 @@ const server = new SidecarServer({
   authToken: 'my-shared-secret',
 });
 
-// Write endpoints require: Authorization: Bearer my-shared-secret
+// Rotation, state, and event endpoints require: Authorization: Bearer my-shared-secret
 ```
 
 ### With SSE Event Streaming

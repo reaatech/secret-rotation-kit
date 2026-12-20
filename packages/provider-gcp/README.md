@@ -50,29 +50,29 @@ new GCPProvider(config: GCPProviderConfig)
 
 #### `GCPProviderConfig`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `type` | `"gcp"` | Yes | Discriminator |
-| `projectId` | `string` | Yes | GCP project ID |
-| `endpoint` | `string` | No | Custom endpoint for emulators or private APIs |
+| Property    | Type     | Required | Description                                   |
+| ----------- | -------- | -------- | --------------------------------------------- |
+| `type`      | `"gcp"`  | Yes      | Discriminator                                 |
+| `projectId` | `string` | Yes      | GCP project ID                                |
+| `endpoint`  | `string` | No       | Custom endpoint for emulators or private APIs |
 
 #### SecretProvider Methods
 
-| Method | Description |
-|--------|-------------|
-| `createSecret(name, value)` | Create a new secret with replication set to automatic |
-| `getSecret(name, version?)` | Get secret value. Defaults to latest version. |
-| `storeSecretValue(name, value, options?)` | Add a new version. `{ stage: "pending" }` sets `rotation-status: pending` label. |
-| `deleteSecret(name, options?)` | Delete a secret |
-| `listVersions(name)` | List all versions with labels |
-| `getVersion(name, versionId)` | Get a specific version's value |
-| `deleteVersion(name, versionId)` | Destroy a specific version |
-| `supportsRotation()` | Returns `true` |
-| `beginRotation(name)` | Creates a session. Marks the latest version as pending via label. |
-| `completeRotation(session)` | Promotes pending version by removing the `rotation-status` label |
-| `cancelRotation(session)` | Removes rotation labels from pending version |
-| `health()` | Lightweight health check using `listVersions` with page size 1 |
-| `capabilities()` | Returns `supportsRotation: true`, `supportsVersioning: true`, `supportsLabels: true` |
+| Method                                    | Description                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| `createSecret(name, value)`               | Create a new secret with replication set to automatic                                |
+| `getSecret(name, version?)`               | Get secret value. Defaults to latest version.                                        |
+| `storeSecretValue(name, value, options?)` | Add a new version. `{ stage: "pending" }` sets `rotation-status: pending` label.     |
+| `deleteSecret(name, options?)`            | Delete a secret                                                                      |
+| `listVersions(name)`                      | List all versions with labels                                                        |
+| `getVersion(name, versionId)`             | Get a specific version's value                                                       |
+| `deleteVersion(name, versionId)`          | Destroy a specific version                                                           |
+| `supportsRotation()`                      | Returns `true`                                                                       |
+| `beginRotation(name)`                     | Creates a session. Marks the latest version as pending via label.                    |
+| `completeRotation(session)`               | Promotes pending version by removing the `rotation-status` label                     |
+| `cancelRotation(session)`                 | Removes rotation labels from pending version                                         |
+| `health()`                                | Lightweight health check using `listVersions` with page size 1                       |
+| `capabilities()`                          | Returns `supportsRotation: true`, `supportsVersioning: true`, `supportsLabels: true` |
 
 ### Rotation Flow
 

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { RotationManager, RotationResult } from '@reaatech/secret-rotation-core';
 import { validateSecretName } from '@reaatech/secret-rotation-core';
@@ -6,6 +7,20 @@ import type { EventEmitter, Logger } from '@reaatech/secret-rotation-types';
 
 /** Maximum request body size (1 MB). */
 const MAX_BODY_SIZE = 1_048_576;
+
+function normalizeHostname(value: string): string {
+  const hostname = value.toLowerCase();
+  return hostname.startsWith('[') && hostname.endsWith(']') ? hostname.slice(1, -1) : hostname;
+}
+
+function requestHostname(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    return normalizeHostname(new URL(`http://${value}`).hostname);
+  } catch {
+    return undefined;
+  }
+}
 
 export interface SidecarOptions {
   /** Port to listen on. */
@@ -24,6 +39,10 @@ export interface SidecarOptions {
   corsOrigin?: string;
   /** Optional shared secret for bearer token auth on write endpoints. */
   authToken?: string;
+  /** Additional Host/Origin hostnames for externally visible deployments. */
+  allowedHosts?: string[];
+  /** Global HTTP request limit per minute (default 600). */
+  requestsPerMinute?: number;
 }
 
 /**
@@ -46,6 +65,10 @@ export class SidecarServer {
   private readonly logger: Logger | undefined;
   private readonly corsOrigin: string;
   private readonly authToken: string | undefined;
+  private readonly allowedHosts: Set<string>;
+  private readonly requestsPerMinute: number;
+  private requestWindowStart = 0;
+  private requestCount = 0;
   private sseConnections: Set<ServerResponse> = new Set();
   private readonly counters: {
     rotateTotal: { inc: (by?: number) => void };
@@ -61,6 +84,24 @@ export class SidecarServer {
     this.logger = options.logger;
     this.corsOrigin = options.corsOrigin ?? 'http://localhost:*';
     this.authToken = options.authToken;
+    this.requestsPerMinute = options.requestsPerMinute ?? 600;
+    if (!Number.isInteger(this.requestsPerMinute) || this.requestsPerMinute <= 0) {
+      throw new Error('requestsPerMinute must be a positive integer');
+    }
+    this.allowedHosts = new Set(
+      ['127.0.0.1', 'localhost', '::1', this.host, ...(options.allowedHosts ?? [])].map(
+        normalizeHostname,
+      ),
+    );
+    if (this.corsOrigin !== '*') {
+      try {
+        this.allowedHosts.add(normalizeHostname(new URL(this.corsOrigin).hostname));
+      } catch {
+        if (!this.corsOrigin.startsWith('http://localhost:')) {
+          throw new Error('corsOrigin must be a valid origin URL or *');
+        }
+      }
+    }
 
     this.counters = {
       rotateTotal: this.metrics.counter('srk_rotate_requests_total', 'Total rotation requests'),
@@ -69,6 +110,9 @@ export class SidecarServer {
   }
 
   async start(): Promise<void> {
+    if (!['127.0.0.1', 'localhost', '::1'].includes(this.host) && !this.authToken) {
+      throw new Error('Non-loopback sidecar binds require authToken');
+    }
     return new Promise((resolve, reject) => {
       this.server = createServer((req, res) => this.handleRequest(req, res));
       this.server.timeout = 60_000;
@@ -95,6 +139,10 @@ export class SidecarServer {
   }
 
   async stop(): Promise<void> {
+    for (const connection of this.sseConnections) {
+      connection.end();
+    }
+    this.sseConnections.clear();
     return new Promise((resolve, reject) => {
       if (!this.server) {
         resolve();
@@ -121,11 +169,35 @@ export class SidecarServer {
   }
 
   private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
-
-    res.setHeader('Access-Control-Allow-Origin', this.corsOrigin);
+    let requestPath = req.url ?? '/';
 
     try {
+      const hostname = requestHostname(req.headers.host);
+      if (!hostname || !this.allowedHosts.has(hostname)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Forbidden Host header' }));
+        return;
+      }
+      if (req.headers.origin) {
+        try {
+          if (!this.allowedHosts.has(normalizeHostname(new URL(req.headers.origin).hostname))) {
+            throw new Error('Untrusted origin');
+          }
+        } catch {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Forbidden Origin header' }));
+          return;
+        }
+      }
+      if (!this.allowRequest()) {
+        res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' });
+        res.end(JSON.stringify({ error: 'Too many requests' }));
+        return;
+      }
+
+      const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+      requestPath = url.pathname;
+      res.setHeader('Access-Control-Allow-Origin', this.corsOrigin);
       if (req.method === 'OPTIONS') {
         res.writeHead(204, {
           'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -151,6 +223,11 @@ export class SidecarServer {
       } else if (req.method === 'GET' && url.pathname === '/metrics') {
         this.handleMetrics(res);
       } else if (req.method === 'GET' && url.pathname === '/events') {
+        if (this.authToken && !this.checkAuth(req)) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Unauthorized' }));
+          return;
+        }
         await this.handleEvents(req, res);
       } else {
         res.writeHead(404, { 'Content-Type': 'application/json' });
@@ -159,7 +236,7 @@ export class SidecarServer {
     } catch (error) {
       this.logger?.error('Sidecar request error', {
         method: req.method,
-        path: url.pathname,
+        path: requestPath,
         error: error instanceof Error ? error.message : String(error),
       });
       res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -261,6 +338,12 @@ export class SidecarServer {
       return;
     }
 
+    if (this.sseConnections.size >= 1000) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Too many event streams' }));
+      return;
+    }
+
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
@@ -300,10 +383,23 @@ export class SidecarServer {
     req.on('error', cleanup);
   }
 
+  private allowRequest(): boolean {
+    const now = Date.now();
+    if (now - this.requestWindowStart >= 60000) {
+      this.requestWindowStart = now;
+      this.requestCount = 0;
+    }
+    this.requestCount++;
+    return this.requestCount <= this.requestsPerMinute;
+  }
+
   private checkAuth(req: IncomingMessage): boolean {
     const header = req.headers.authorization;
-    if (!header) return false;
-    return header === `Bearer ${this.authToken}`;
+    if (!header || !this.authToken) return false;
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    const expected = Buffer.from(this.authToken, 'utf8');
+    const actual = Buffer.from(token, 'utf8');
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
   }
 }
 

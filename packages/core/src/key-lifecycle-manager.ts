@@ -21,11 +21,7 @@ export interface CreateKeyOptions {
 
 /** Reasons for revoking a key. */
 export type RevokeReason =
-  | 'rotation_complete'
-  | 'manual_revocation'
-  | 'compromised'
-  | 'expired'
-  | 'failed_rotation';
+  'rotation_complete' | 'manual_revocation' | 'compromised' | 'expired' | 'failed_rotation';
 
 /**
  * Orchestrates key lifecycle state transitions.

@@ -50,29 +50,29 @@ new AWSProvider(config: AWSProviderConfig)
 
 #### `AWSProviderConfig`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `type` | `"aws"` | Yes | Discriminator |
-| `region` | `string` | Yes | AWS region |
-| `endpoint` | `string` | No | Custom endpoint for LocalStack or VPC endpoints |
+| Property   | Type     | Required | Description                                     |
+| ---------- | -------- | -------- | ----------------------------------------------- |
+| `type`     | `"aws"`  | Yes      | Discriminator                                   |
+| `region`   | `string` | Yes      | AWS region                                      |
+| `endpoint` | `string` | No       | Custom endpoint for LocalStack or VPC endpoints |
 
 #### SecretProvider Methods
 
-| Method | Description |
-|--------|-------------|
-| `createSecret(name, value)` | Create a new secret with `CreateSecretCommand` |
-| `getSecret(name, version?)` | Get secret value via `GetSecretValueCommand`. Defaults to `AWSCURRENT` stage. |
+| Method                                    | Description                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `createSecret(name, value)`               | Create a new secret with `CreateSecretCommand`                                               |
+| `getSecret(name, version?)`               | Get secret value via `GetSecretValueCommand`. Defaults to `AWSCURRENT` stage.                |
 | `storeSecretValue(name, value, options?)` | Store value via `PutSecretValueCommand`. Use `{ stage: "pending" }` to mark as `AWSPENDING`. |
-| `deleteSecret(name, options?)` | Delete secret via `DeleteSecretCommand`. `options.permanent` enables force deletion. |
-| `listVersions(name)` | Paginated version listing via `ListSecretVersionIdsCommand` |
-| `getVersion(name, versionId)` | Get a specific version's value |
-| `deleteVersion(name, versionId)` | Remove all staging labels from a version (AWS has no direct version deletion) |
-| `supportsRotation()` | Returns `true` |
-| `beginRotation(name)` | Creates a session with `AWSPENDING` stage |
-| `completeRotation(session)` | Promotes pending version to `AWSCURRENT` via `UpdateSecretVersionStageCommand` |
-| `cancelRotation(session)` | Removes `AWSPENDING` stage from pending version |
-| `health()` | Lightweight health check using `ListSecretVersionIdsCommand` |
-| `capabilities()` | Returns `supportsRotation: true`, `supportsVersioning: true`, `maxVersions: 100` |
+| `deleteSecret(name, options?)`            | Delete secret via `DeleteSecretCommand`. `options.permanent` enables force deletion.         |
+| `listVersions(name)`                      | Paginated version listing via `ListSecretVersionIdsCommand`                                  |
+| `getVersion(name, versionId)`             | Get a specific version's value                                                               |
+| `deleteVersion(name, versionId)`          | Remove all staging labels from a version (AWS has no direct version deletion)                |
+| `supportsRotation()`                      | Returns `true`                                                                               |
+| `beginRotation(name)`                     | Creates a session with `AWSPENDING` stage                                                    |
+| `completeRotation(session)`               | Promotes pending version to `AWSCURRENT` via `UpdateSecretVersionStageCommand`               |
+| `cancelRotation(session)`                 | Removes `AWSPENDING` stage from pending version                                              |
+| `health()`                                | Lightweight health check using `ListSecretVersionIdsCommand`                                 |
+| `capabilities()`                          | Returns `supportsRotation: true`, `supportsVersioning: true`, `maxVersions: 100`             |
 
 ### Rotation Flow
 

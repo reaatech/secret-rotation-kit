@@ -74,31 +74,31 @@ test double; it defaults to the global `fetch`.
 
 #### `VercelProviderOptions`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `token` | `string` | Yes | Vercel API token ([account/tokens](https://vercel.com/account/tokens)) |
-| `projectId` | `string` | Yes | Project id or name |
-| `teamId` | `string` | No | Team id (required for team-owned projects) |
-| `target` | `("production" \| "preview" \| "development")[]` | No | Targets to write to (default `["production"]`) |
-| `envType` | `"encrypted" \| "sensitive"` | No | Env var type (default `"encrypted"`) |
-| `apiBaseUrl` | `string` | No | API base URL (default `https://api.vercel.com`) |
+| Property     | Type                                             | Required | Description                                                            |
+| ------------ | ------------------------------------------------ | -------- | ---------------------------------------------------------------------- |
+| `token`      | `string`                                         | Yes      | Vercel API token ([account/tokens](https://vercel.com/account/tokens)) |
+| `projectId`  | `string`                                         | Yes      | Project id or name                                                     |
+| `teamId`     | `string`                                         | No       | Team id (required for team-owned projects)                             |
+| `target`     | `("production" \| "preview" \| "development")[]` | No       | Targets to write to (default `["production"]`)                         |
+| `envType`    | `"encrypted" \| "sensitive"`                     | No       | Env var type (default `"encrypted"`)                                   |
+| `apiBaseUrl` | `string`                                         | No       | API base URL (default `https://api.vercel.com`)                        |
 
 #### SecretProvider Methods
 
-| Method | Description |
-|--------|-------------|
-| `createSecret(name, value)` | Create an env var (`POST /v10/projects/{id}/env`) |
-| `getSecret(name, version?)` | Read the current (or a specific) env var, decrypted |
-| `storeSecretValue(name, value, options?)` | Upsert the env var value (`upsert=true`) |
-| `deleteSecret(name, options?)` | Delete the env var |
-| `listVersions(name)` | List matching env vars (Vercel keeps a single current value per target) |
-| `getVersion(name, versionId)` | Read a specific env var by id |
-| `deleteVersion(name, versionId)` | Delete an env var by id |
-| `beginRotation(name)` | Capture the current value for potential rollback |
-| `completeRotation(session)` | Finalize the rotated value |
-| `cancelRotation(session)` | Restore the previous value (or remove a newly created one) |
-| `health()` | Lists env vars to confirm API connectivity |
-| `capabilities()` | `supportsRotation: true`, `supportsVersioning: false`, `maxVersions: 1` |
+| Method                                    | Description                                                             |
+| ----------------------------------------- | ----------------------------------------------------------------------- |
+| `createSecret(name, value)`               | Create an env var (`POST /v10/projects/{id}/env`)                       |
+| `getSecret(name, version?)`               | Read the current (or a specific) env var, decrypted                     |
+| `storeSecretValue(name, value, options?)` | Upsert the env var value (`upsert=true`)                                |
+| `deleteSecret(name, options?)`            | Delete the env var                                                      |
+| `listVersions(name)`                      | List matching env vars (Vercel keeps a single current value per target) |
+| `getVersion(name, versionId)`             | Read a specific env var by id                                           |
+| `deleteVersion(name, versionId)`          | Delete an env var by id                                                 |
+| `beginRotation(name)`                     | Capture the current value for potential rollback                        |
+| `completeRotation(session)`               | Finalize the rotated value                                              |
+| `cancelRotation(session)`                 | Restore the previous value (or remove a newly created one)              |
+| `health()`                                | Lists env vars to confirm API connectivity                              |
+| `capabilities()`                          | `supportsRotation: true`, `supportsVersioning: false`, `maxVersions: 1` |
 
 ## Related Packages
 
