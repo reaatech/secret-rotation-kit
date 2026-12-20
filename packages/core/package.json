@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/secret-rotation-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Core rotation engine for zero-downtime secret rotation",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
