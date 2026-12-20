@@ -209,6 +209,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  uuid: 11.1.1
   fast-xml-builder: '>=1.1.7'
   fast-uri: '>=3.1.2'
   ip-address: '>=10.1.1'
@@ -362,13 +363,13 @@ importers:
       '@reaatech/secret-rotation-types':
         specifier: workspace:*
         version: link:../types
-      node-vault:
-        specifier: ^0.10.0
-        version: 0.10.10
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      node-vault:
+        specifier: ^0.13.0
+        version: 0.13.0
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(@typescript/typescript6@6.0.2)(postcss@8.5.35)(yaml@2.9.1)
@@ -1830,8 +1831,8 @@ packages:
     resolution: {integrity: sha512-dRB78srN/l6gqWulah9SrxeYnxeddIG30+GOqK/9OlLVyLg3HPnr6SqOWTWOXKRwC2eGYCkZ59NNuSgvSrpgOA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  node-vault@0.10.10:
-    resolution: {integrity: sha512-gag25B9pi4RpPHvadnoySfh80BkFzYo1zHFVv+wrahnLvmrnIUUevM0A+pVcAgCheJr/H1RSrxrBIwPfG3nImQ==}
+  node-vault@0.13.0:
+    resolution: {integrity: sha512-agM7VGQX0ssy3ifykcOtJCiALCHkDEkg4NhavubGA/Cd6MbnRQc3gB9aa9yQZ6mjhO8+JQy+ZyxZGNGZVM9dKQ==}
     engines: {node: '>= 18.0.0'}
 
   object-assign@4.1.1:
@@ -3383,7 +3384,7 @@ snapshots:
       fetch-blob: 3.2.0
       formdata-polyfill: 4.0.10
 
-  node-vault@0.10.10:
+  node-vault@0.13.0:
     dependencies:
       axios: 1.22.0(debug@4.4.3)
       debug: 4.4.3

@@ -240,11 +240,7 @@ export class SidecarServer {
         error: error instanceof Error ? error.message : String(error),
       });
       res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          error: error instanceof Error ? error.message : 'Internal server error',
-        }),
-      );
+      res.end(JSON.stringify({ error: 'Internal server error' }));
     }
   }
 
@@ -285,13 +281,12 @@ export class SidecarServer {
       res.end(JSON.stringify({ success: true, result }));
     } catch (error) {
       this.counters.rotateFailures.inc();
+      this.logger?.error('Secret rotation failed', {
+        secretName,
+        error: error instanceof Error ? error.message : String(error),
+      });
       res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          success: false,
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
+      res.end(JSON.stringify({ success: false, error: 'Rotation failed' }));
     }
   }
 

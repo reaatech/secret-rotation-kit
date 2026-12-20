@@ -14,7 +14,7 @@ const runtimeDeps = {
   '@reaatech/secret-rotation-provider-vercel': 'workspace:*',
   '@aws-sdk/client-secrets-manager': '^3.1049.0',
   '@google-cloud/secret-manager': '^5.0.0',
-  'node-vault': '^0.10.0',
+  'node-vault': '^0.13.0',
 };
 
 pkg.dependencies = { ...pkg.dependencies, ...runtimeDeps };

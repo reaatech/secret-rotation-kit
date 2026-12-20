@@ -116,7 +116,7 @@ export class VaultProvider implements SecretProvider {
       }
       this.client = vault(opts);
     }
-    this.mountPath = config.mountPath.replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '');
+    this.mountPath = config.mountPath.split('/').filter(Boolean).join('/');
     this.logger = config.logger as Logger | undefined;
   }
 
