@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/secret-rotation-provider-aws",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "AWS Secrets Manager provider for Secret Rotation Kit",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/secret-rotation-types",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Type definitions and abstract interfaces for Secret Rotation Kit",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
