@@ -4,14 +4,14 @@ Guidance for technical writing and documentation in secret-rotation-kit.
 
 ## Documentation Files
 
-| File | Audience | Purpose |
-|------|----------|---------|
-| `README.md` | Users/contributors | Project overview, install, quick start, packages table |
-| `packages/*/README.md` | Package consumers | Per-package API reference, install, usage, related packages |
-| `ARCHITECTURE.md` | Contributors | System design, package relationships, data flows |
-| `AGENTS.md` | AI agents | Coding conventions, tooling, package conventions |
-| `CONTRIBUTING.md` | Contributors | Setup, conventions, PR process |
-| `skills/*/SKILL.md` | AI agents | Domain-specific agent guidance |
+| File                   | Audience           | Purpose                                                     |
+| ---------------------- | ------------------ | ----------------------------------------------------------- |
+| `README.md`            | Users/contributors | Project overview, install, quick start, packages table      |
+| `packages/*/README.md` | Package consumers  | Per-package API reference, install, usage, related packages |
+| `ARCHITECTURE.md`      | Contributors       | System design, package relationships, data flows            |
+| `AGENTS.md`            | AI agents          | Coding conventions, tooling, package conventions            |
+| `CONTRIBUTING.md`      | Contributors       | Setup, conventions, PR process                              |
+| `skills/*/SKILL.md`    | AI agents          | Domain-specific agent guidance                              |
 
 ## Package README Format
 

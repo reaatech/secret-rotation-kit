@@ -80,7 +80,9 @@ const mockProvider = {
   name: 'test',
   priority: 1,
   getSecret: vi.fn().mockResolvedValue({ value: 'test', versionId: 'v1', createdAt: new Date() }),
-  storeSecretValue: vi.fn().mockResolvedValue({ value: 'test', versionId: 'v2', createdAt: new Date() }),
+  storeSecretValue: vi
+    .fn()
+    .mockResolvedValue({ value: 'test', versionId: 'v2', createdAt: new Date() }),
   beginRotation: vi.fn().mockResolvedValue({
     sessionId: 's1',
     secretName: 'test',

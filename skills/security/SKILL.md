@@ -50,14 +50,17 @@ Guidance for security-focused development in secret-rotation-kit.
 ## Provider Security
 
 ### AWS
+
 - Uses `@aws-sdk/client-secrets-manager`. Credentials via default AWS credential chain (env vars, IAM roles, etc.).
 - Version stage management via `AWSCURRENT`/`AWSPENDING`/`AWSPREVIOUS`.
 
 ### GCP
+
 - Uses `@google-cloud/secret-manager`. Credentials via Application Default Credentials.
 - Rotation state tracked via secret labels.
 
 ### Vault
+
 - Supports token and AppRole authentication.
 - `node-vault` loaded via `createRequire(import.meta.url)` for ESM compatibility.
 - Token should be scoped to the specific KV mount path.

@@ -55,32 +55,32 @@ new VaultProvider(config: VaultProviderConfig)
 
 #### `VaultProviderConfig`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `type` | `"vault"` | Yes | Discriminator |
-| `url` | `string` | Yes | Vault server URL |
-| `mountPath` | `string` | Yes | KV engine mount path (e.g., `"secret"`) |
-| `token` | `string` | No | Authentication token |
-| `roleId` | `string` | No | Role ID for AppRole authentication |
-| `secretId` | `string` | No | Secret ID for AppRole authentication |
+| Property    | Type      | Required | Description                             |
+| ----------- | --------- | -------- | --------------------------------------- |
+| `type`      | `"vault"` | Yes      | Discriminator                           |
+| `url`       | `string`  | Yes      | Vault server URL                        |
+| `mountPath` | `string`  | Yes      | KV engine mount path (e.g., `"secret"`) |
+| `token`     | `string`  | No       | Authentication token                    |
+| `roleId`    | `string`  | No       | Role ID for AppRole authentication      |
+| `secretId`  | `string`  | No       | Secret ID for AppRole authentication    |
 
 #### SecretProvider Methods
 
-| Method | Description |
-|--------|-------------|
-| `createSecret(name, value)` | Write initial secret value to KV v2 path |
-| `getSecret(name, version?)` | Read secret value. Defaults to latest version. |
+| Method                                    | Description                                                                                                |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `createSecret(name, value)`               | Write initial secret value to KV v2 path                                                                   |
+| `getSecret(name, version?)`               | Read secret value. Defaults to latest version.                                                             |
 | `storeSecretValue(name, value, options?)` | Write new version. New writes auto-create versions in KV v2. `{ stage: "pending" }` sets pending metadata. |
-| `deleteSecret(name, options?)` | Delete secret path and all versions |
-| `listVersions(name)` | List all versions with creation timestamps and metadata |
-| `getVersion(name, versionId)` | Read a specific version by ID |
-| `deleteVersion(name, versionId)` | Delete a specific version |
-| `supportsRotation()` | Returns `true` |
-| `beginRotation(name)` | Creates a rotation session with initial metadata |
-| `completeRotation(session)` | Promotes pending version (removes rotation metadata) |
-| `cancelRotation(session)` | Removes rotation metadata from pending version |
-| `health()` | Health check via Vault's `/sys/health` endpoint |
-| `capabilities()` | Returns `supportsRotation: true`, `supportsVersioning: true`, `supportsLabels: false` |
+| `deleteSecret(name, options?)`            | Delete secret path and all versions                                                                        |
+| `listVersions(name)`                      | List all versions with creation timestamps and metadata                                                    |
+| `getVersion(name, versionId)`             | Read a specific version by ID                                                                              |
+| `deleteVersion(name, versionId)`          | Delete a specific version                                                                                  |
+| `supportsRotation()`                      | Returns `true`                                                                                             |
+| `beginRotation(name)`                     | Creates a rotation session with initial metadata                                                           |
+| `completeRotation(session)`               | Promotes pending version (removes rotation metadata)                                                       |
+| `cancelRotation(session)`                 | Removes rotation metadata from pending version                                                             |
+| `health()`                                | Health check via Vault's `/sys/health` endpoint                                                            |
+| `capabilities()`                          | Returns `supportsRotation: true`, `supportsVersioning: true`, `supportsLabels: false`                      |
 
 ### Rotation Flow
 

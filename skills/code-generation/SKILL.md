@@ -19,13 +19,13 @@ All code lives under `packages/<name>/src/`. Each package is independently built
 
 ### Package Boundaries
 
-| Package | What belongs |
-|---------|-------------|
-| `types` | Type definitions, interfaces, error classes. NO runtime logic that depends on other packages. |
-| `observability` | `LoggerService` and `MetricsService` implementations. Depends only on `types`. |
-| `core` | Rotation engine, workflow, verifiers, resilience patterns, key stores, key generator, config, rate limiter, input validator. |
-| `provider-*` | Single provider implementation. Implements `SecretProvider` from `types`. Self-registers via `registerProvider()`. |
-| `sidecar` | HTTP server, SSE streaming. Depends on `core`, `types`, `observability`. |
+| Package         | What belongs                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `types`         | Type definitions, interfaces, error classes. NO runtime logic that depends on other packages.                                |
+| `observability` | `LoggerService` and `MetricsService` implementations. Depends only on `types`.                                               |
+| `core`          | Rotation engine, workflow, verifiers, resilience patterns, key stores, key generator, config, rate limiter, input validator. |
+| `provider-*`    | Single provider implementation. Implements `SecretProvider` from `types`. Self-registers via `registerProvider()`.           |
+| `sidecar`       | HTTP server, SSE streaming. Depends on `core`, `types`, `observability`.                                                     |
 
 ## TypeScript Standards
 
@@ -53,7 +53,12 @@ throw new TimeoutError('Verification timed out', 'verification', true);
 ## Provider Implementation Pattern
 
 ```typescript
-import type { SecretProvider, RotationSession, SecretValue, ProviderHealth } from '@reaatech/secret-rotation-types';
+import type {
+  SecretProvider,
+  RotationSession,
+  SecretValue,
+  ProviderHealth,
+} from '@reaatech/secret-rotation-types';
 import type { AWSProviderConfig } from '@reaatech/secret-rotation-types';
 
 export class AWSProvider implements SecretProvider {
@@ -64,8 +69,16 @@ export class AWSProvider implements SecretProvider {
     // initialize SDK client
   }
 
-  async getSecret(name: string): Promise<SecretValue> { /* ... */ }
-  async storeSecretValue(name: string, value: string, options?: { stage?: 'current' | 'pending' }): Promise<SecretValue> { /* ... */ }
+  async getSecret(name: string): Promise<SecretValue> {
+    /* ... */
+  }
+  async storeSecretValue(
+    name: string,
+    value: string,
+    options?: { stage?: 'current' | 'pending' },
+  ): Promise<SecretValue> {
+    /* ... */
+  }
   // ... all SecretProvider methods
 }
 ```

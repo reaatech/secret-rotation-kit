@@ -56,6 +56,7 @@ All shared types, interfaces, and error classes live in `packages/types`. This p
 ### ADR-004: Dual Verification Strategies
 
 Propagation verification is the hardest part of zero-downtime rotation. Two complementary strategies:
+
 - **Polling** (`PollingPropagationVerifier`): polls the provider directly — simple, works without consumer cooperation.
 - **Active** (`ActivePropagationVerifier`): HTTP checks against registered consumers — more thorough, requires consumer cooperation.
 

@@ -8,23 +8,38 @@ vi.hoisted(() => {
 });
 
 vi.mock('@reaatech/secret-rotation-core', () => ({
-  InMemoryEventEmitter: vi.fn(() => ({
-    on: vi.fn(),
-    off: vi.fn(),
-    emit: vi.fn(),
-    replay: vi.fn(),
-  })),
-  RotationManager: vi.fn(() => ({
-    start: vi.fn(),
-    stop: vi.fn().mockResolvedValue(undefined),
-    rotate: vi.fn(),
-    getState: vi.fn(),
-  })),
+  InMemoryEventEmitter: vi.fn(
+    class {
+      on = vi.fn();
+      off = vi.fn();
+      emit = vi.fn();
+      replay = vi.fn();
+    },
+  ),
+  RotationManager: vi.fn(
+    class {
+      start = vi.fn();
+      stop = vi.fn().mockResolvedValue(undefined);
+      rotate = vi.fn();
+      getState = vi.fn();
+    },
+  ),
 }));
 
 vi.mock('@reaatech/secret-rotation-observability', () => ({
-  LoggerService: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })),
-  MetricsService: vi.fn(() => ({ counter: vi.fn(() => ({ inc: vi.fn() })), collect: vi.fn() })),
+  LoggerService: vi.fn(
+    class {
+      info = vi.fn();
+      warn = vi.fn();
+      error = vi.fn();
+    },
+  ),
+  MetricsService: vi.fn(
+    class {
+      counter = vi.fn(() => ({ inc: vi.fn() }));
+      collect = vi.fn();
+    },
+  ),
 }));
 
 vi.mock('@reaatech/secret-rotation-types', () => ({
@@ -33,12 +48,14 @@ vi.mock('@reaatech/secret-rotation-types', () => ({
 }));
 
 vi.mock('./server.js', () => ({
-  SidecarServer: vi.fn(() => ({
-    start: vi.fn().mockResolvedValue(undefined),
-    stop: vi.fn().mockResolvedValue(undefined),
-    address: 'http://127.0.0.1:8080',
-    listeningPort: 8080,
-  })),
+  SidecarServer: vi.fn(
+    class {
+      start = vi.fn().mockResolvedValue(undefined);
+      stop = vi.fn().mockResolvedValue(undefined);
+      address = 'http://127.0.0.1:8080';
+      listeningPort = 8080;
+    },
+  ),
 }));
 
 vi.mock('@reaatech/secret-rotation-provider-aws', () => ({}));

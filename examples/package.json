@@ -15,5 +15,8 @@
     "@reaatech/secret-rotation-provider-aws": "workspace:*",
     "@reaatech/secret-rotation-sidecar": "workspace:*",
     "@reaatech/secret-rotation-types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

@@ -15,11 +15,7 @@ export type KeyFormat = 'base64' | 'hex' | 'pem' | 'raw';
 
 /** Valid stages of a rotation workflow. */
 export type RotationStage =
-  | 'generation'
-  | 'propagation'
-  | 'verification'
-  | 'activation'
-  | 'revocation';
+  'generation' | 'propagation' | 'verification' | 'activation' | 'revocation';
 
 /**
  * Represents a single version of a secret key.

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.14/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
-    "includes": ["**", "!**/dist", "!**/.turbo", "!**/node_modules", "!**/coverage"]
+    "includes": ["**", "!**/dist", "!**/.turbo", "!**/node_modules", "!**/coverage", "!docs/api"]
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "error"
       },
@@ -17,6 +17,12 @@
     }
   },
   "overrides": [
+    {
+      "includes": [".changeset/*.md"],
+      "formatter": {
+        "enabled": false
+      }
+    },
     {
       "includes": ["**/packages/**/*/src/**/*.test.ts"],
       "linter": {

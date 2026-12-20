@@ -42,77 +42,77 @@ import type {
 
 ### Core Types
 
-| Export | Description |
-|--------|-------------|
-| `KeyStatus` | String union: `"pending"`, `"active"`, `"expired"`, `"revoked"`, `"failed"` |
-| `KeyFormat` | Encoding format: `"base64"`, `"hex"`, `"pem"`, `"raw"` |
-| `RotationStage` | Workflow stage: `"generation"`, `"propagation"`, `"verification"`, `"activation"`, `"revocation"` |
-| `SecretKey` | Full key object: `keyId`, `secretName`, `encryptedMaterial`, `format`, `validFrom`, `validUntil`, `status`, timestamps, metadata |
-| `ProviderState` | Provider-specific version identifier states |
-| `RotationState` | Complete rotation snapshot per secret: active/pending/expired/revoked/failed keys |
-| `RotationSession` | In-progress provider rotation session |
+| Export            | Description                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `KeyStatus`       | String union: `"pending"`, `"active"`, `"expired"`, `"revoked"`, `"failed"`                                                      |
+| `KeyFormat`       | Encoding format: `"base64"`, `"hex"`, `"pem"`, `"raw"`                                                                           |
+| `RotationStage`   | Workflow stage: `"generation"`, `"propagation"`, `"verification"`, `"activation"`, `"revocation"`                                |
+| `SecretKey`       | Full key object: `keyId`, `secretName`, `encryptedMaterial`, `format`, `validFrom`, `validUntil`, `status`, timestamps, metadata |
+| `ProviderState`   | Provider-specific version identifier states                                                                                      |
+| `RotationState`   | Complete rotation snapshot per secret: active/pending/expired/revoked/failed keys                                                |
+| `RotationSession` | In-progress provider rotation session                                                                                            |
 
 ### Events
 
-| Export | Description |
-|--------|-------------|
-| `RotationEvent` | Discriminated union of all event types |
-| `KeyGeneratedEvent` | Emitted when new key material is created |
-| `KeyPropagatedEvent` | Emitted when key is stored in the provider |
-| `KeyVerifiedEvent` | Emitted when propagation is confirmed |
-| `KeyActivatedEvent` | Emitted when new key becomes active |
-| `KeyRevokedEvent` | Emitted when old key is revoked |
+| Export                | Description                                 |
+| --------------------- | ------------------------------------------- |
+| `RotationEvent`       | Discriminated union of all event types      |
+| `KeyGeneratedEvent`   | Emitted when new key material is created    |
+| `KeyPropagatedEvent`  | Emitted when key is stored in the provider  |
+| `KeyVerifiedEvent`    | Emitted when propagation is confirmed       |
+| `KeyActivatedEvent`   | Emitted when new key becomes active         |
+| `KeyRevokedEvent`     | Emitted when old key is revoked             |
 | `RotationFailedEvent` | Emitted on rotation failure with retry info |
 
 ### Verification Types
 
-| Export | Description |
-|--------|-------------|
-| `Consumer` | Registered consumer with endpoint, capabilities, and auth config |
-| `ConsumerCapabilities` | `supportsVersionCheck`, `supportsHealthCheck`, `supportsCallback` |
-| `ConsumerAuthConfig` | Auth type: `"bearer"`, `"mtls"`, `"api-key"` |
-| `VerificationResult` | Aggregated verification result with coverage ratio |
-| `ConsumerVerificationResult` | Per-consumer result with version and error info |
-| `VerificationOptions` | Timeout, coverage threshold, retry policy |
-| `VerificationStatus` | In-flight verification progress |
-| `RetryPolicy` | `maxRetries`, `backoffMultiplier`, `initialDelayMs`, `maxDelayMs` |
+| Export                       | Description                                                       |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `Consumer`                   | Registered consumer with endpoint, capabilities, and auth config  |
+| `ConsumerCapabilities`       | `supportsVersionCheck`, `supportsHealthCheck`, `supportsCallback` |
+| `ConsumerAuthConfig`         | Auth type: `"bearer"`, `"mtls"`, `"api-key"`                      |
+| `VerificationResult`         | Aggregated verification result with coverage ratio                |
+| `ConsumerVerificationResult` | Per-consumer result with version and error info                   |
+| `VerificationOptions`        | Timeout, coverage threshold, retry policy                         |
+| `VerificationStatus`         | In-flight verification progress                                   |
+| `RetryPolicy`                | `maxRetries`, `backoffMultiplier`, `initialDelayMs`, `maxDelayMs` |
 
 ### Config Types
 
-| Export | Description |
-|--------|-------------|
-| `RotationConfig` | Top-level configuration assembling all sub-configs |
-| `KeyGenerationConfig` | Algorithm, key length, format |
-| `SchedulingConfig` | Interval or cron-based rotation scheduling |
-| `VerificationConfig` | Strategy (`"active"`, `"passive"`, `"hybrid"`), timeout, coverage |
-| `KeyWindowConfig` | Overlap period, grace period, max valid keys |
-| `ObservabilityConfig` | Logging, metrics, and tracing settings |
-| `SidecarConfig` | HTTP server port and gRPC toggle |
+| Export                | Description                                                       |
+| --------------------- | ----------------------------------------------------------------- |
+| `RotationConfig`      | Top-level configuration assembling all sub-configs                |
+| `KeyGenerationConfig` | Algorithm, key length, format                                     |
+| `SchedulingConfig`    | Interval or cron-based rotation scheduling                        |
+| `VerificationConfig`  | Strategy (`"active"`, `"passive"`, `"hybrid"`), timeout, coverage |
+| `KeyWindowConfig`     | Overlap period, grace period, max valid keys                      |
+| `ObservabilityConfig` | Logging, metrics, and tracing settings                            |
+| `SidecarConfig`       | HTTP server port and gRPC toggle                                  |
 
 ### Error Classes
 
 All errors extend `RotationError` which carries the rotation stage and retry hint:
 
-| Class | Base | Description |
-|-------|------|-------------|
-| `RotationError` | `Error` | Base class: `stage?: string`, `canRetry: boolean` |
-| `ProviderError` | `RotationError` | Provider-level failure with provider name |
-| `PropagationError` | `RotationError` | Secret not reaching consumers (retryable) |
-| `VerificationError` | `RotationError` | Consumers not using new key (retryable) |
-| `TimeoutError` | `RotationError` | Operation exceeded deadline (retryable) |
-| `ConfigurationError` | `Error` | Invalid configuration — not retryable |
+| Class                | Base            | Description                                       |
+| -------------------- | --------------- | ------------------------------------------------- |
+| `RotationError`      | `Error`         | Base class: `stage?: string`, `canRetry: boolean` |
+| `ProviderError`      | `RotationError` | Provider-level failure with provider name         |
+| `PropagationError`   | `RotationError` | Secret not reaching consumers (retryable)         |
+| `VerificationError`  | `RotationError` | Consumers not using new key (retryable)           |
+| `TimeoutError`       | `RotationError` | Operation exceeded deadline (retryable)           |
+| `ConfigurationError` | `Error`         | Invalid configuration — not retryable             |
 
 ### Interfaces
 
-| Export | Description |
-|--------|-------------|
-| `SecretProvider` | Provider adapter contract: CRUD, versions, rotation sessions, health |
-| `KeyStore` | Key storage contract: save, get, update, delete, list |
-| `KeyGenerator` | Key generation contract: generate, validate, encrypt, decrypt |
-| `PropagationVerifier` | Verification contract: verify, getStatus, cancel |
-| `EventEmitter` | Event bus contract: emit, on, off, replay |
-| `Logger` | Structured logging interface: debug, info, warn, error |
-| `ConsumerRegistry` | Consumer tracking contract: register, deregister, query |
+| Export                | Description                                                          |
+| --------------------- | -------------------------------------------------------------------- |
+| `SecretProvider`      | Provider adapter contract: CRUD, versions, rotation sessions, health |
+| `KeyStore`            | Key storage contract: save, get, update, delete, list                |
+| `KeyGenerator`        | Key generation contract: generate, validate, encrypt, decrypt        |
+| `PropagationVerifier` | Verification contract: verify, getStatus, cancel                     |
+| `EventEmitter`        | Event bus contract: emit, on, off, replay                            |
+| `Logger`              | Structured logging interface: debug, info, warn, error               |
+| `ConsumerRegistry`    | Consumer tracking contract: register, deregister, query              |
 
 ## Related Packages
 

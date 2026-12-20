@@ -295,6 +295,46 @@ describe('SidecarServer', () => {
     }
   });
 
+  it('rejects non-loopback binds without an auth token', async () => {
+    const manager = new RotationManager({ providerInstance: createMockProvider() });
+    const server = new SidecarServer({ manager, host: '0.0.0.0', port: 0 });
+    await expect(server.start()).rejects.toThrow('Non-loopback sidecar binds require authToken');
+  });
+
+  it('requires auth for event streams when authToken is set', async () => {
+    const manager = new RotationManager({ providerInstance: createMockProvider() });
+    const server = new SidecarServer({ manager, authToken: 's3cret', port: 0 });
+    await server.start();
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.listeningPort}/events`);
+      expect(response.status).toBe(401);
+    } finally {
+      await server.stop();
+    }
+  });
+
+  it('rejects untrusted Host and Origin headers', async () => {
+    const manager = new RotationManager({ providerInstance: createMockProvider() });
+    const server = new SidecarServer({ manager, port: 0 });
+    await server.start();
+    try {
+      const url = `http://127.0.0.1:${server.listeningPort}/health`;
+      const hostStatus = await new Promise<number>((resolve, reject) => {
+        const request = httpRequest(url, { headers: { Host: 'evil.example' } }, (response) => {
+          response.resume();
+          response.on('end', () => resolve(response.statusCode ?? 0));
+        });
+        request.on('error', reject);
+        request.end();
+      });
+      expect(hostStatus).toBe(403);
+      const originResponse = await fetch(url, { headers: { Origin: 'http://evil.example' } });
+      expect(originResponse.status).toBe(403);
+    } finally {
+      await server.stop();
+    }
+  });
+
   it('returns 501 for events without event emitter', async () => {
     const provider = createMockProvider();
     const manager = new RotationManager({ providerInstance: provider });

@@ -57,28 +57,33 @@ new LoggerService(options?: LoggerServiceOptions)
 
 #### `LoggerServiceOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `level` | `string` | `"info"` | Minimum log level: `"debug"`, `"info"`, `"warn"`, `"error"` |
-| `stream` | `WritableStream` | `process.stderr` | Output stream |
-| `metadata` | `Record<string, unknown>` | — | Default metadata on every log entry |
+| Property   | Type                      | Default          | Description                                                 |
+| ---------- | ------------------------- | ---------------- | ----------------------------------------------------------- |
+| `level`    | `string`                  | `"info"`         | Minimum log level: `"debug"`, `"info"`, `"warn"`, `"error"` |
+| `stream`   | `WritableStream`          | `process.stderr` | Output stream                                               |
+| `metadata` | `Record<string, unknown>` | —                | Default metadata on every log entry                         |
 
 #### Methods
 
-| Method | Signature | Description |
-|--------|-----------|-------------|
-| `debug` | `(message: string, meta?: Record<string, unknown>)` | Debug-level message |
-| `info` | `(message: string, meta?: Record<string, unknown>)` | Info-level message |
-| `warn` | `(message: string, meta?: Record<string, unknown>)` | Warning-level message |
-| `error` | `(message: string, meta?: Record<string, unknown>)` | Error-level message |
-| `child` | `(meta: Record<string, unknown>): LoggerService` | Create a child logger with merged metadata |
+| Method  | Signature                                           | Description                                |
+| ------- | --------------------------------------------------- | ------------------------------------------ |
+| `debug` | `(message: string, meta?: Record<string, unknown>)` | Debug-level message                        |
+| `info`  | `(message: string, meta?: Record<string, unknown>)` | Info-level message                         |
+| `warn`  | `(message: string, meta?: Record<string, unknown>)` | Warning-level message                      |
+| `error` | `(message: string, meta?: Record<string, unknown>)` | Error-level message                        |
+| `child` | `(meta: Record<string, unknown>): LoggerService`    | Create a child logger with merged metadata |
 
 #### Output Format
 
 Each log call produces a single JSON line:
 
 ```json
-{"level":"info","message":"Server started","port":8080,"timestamp":"2026-01-01T00:00:00.000Z"}
+{
+  "level": "info",
+  "message": "Server started",
+  "port": 8080,
+  "timestamp": "2026-01-01T00:00:00.000Z"
+}
 ```
 
 ### `MetricsService`
@@ -91,19 +96,19 @@ Prometheus-format metric registry.
 new MetricsService(logger?: Logger)
 ```
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `logger` | `Logger` | — | Optional logger for metric collection errors |
+| Property | Type     | Default | Description                                  |
+| -------- | -------- | ------- | -------------------------------------------- |
+| `logger` | `Logger` | —       | Optional logger for metric collection errors |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `counter(name, help, labels?)` | `Counter` | Create or retrieve a counter |
-| `gauge(name, help, labels?)` | `Gauge` | Create or retrieve a gauge |
-| `histogram(name, help, labels?, buckets?)` | `Histogram` | Create or retrieve a histogram |
-| `summary(name, help, labels?, quantiles?)` | `Summary` | Create or retrieve a summary |
-| `collect()` | `string` | Collect all metrics in Prometheus text format |
+| Method                                     | Returns     | Description                                   |
+| ------------------------------------------ | ----------- | --------------------------------------------- |
+| `counter(name, help, labels?)`             | `Counter`   | Create or retrieve a counter                  |
+| `gauge(name, help, labels?)`               | `Gauge`     | Create or retrieve a gauge                    |
+| `histogram(name, help, labels?, buckets?)` | `Histogram` | Create or retrieve a histogram                |
+| `summary(name, help, labels?, quantiles?)` | `Summary`   | Create or retrieve a summary                  |
+| `collect()`                                | `string`    | Collect all metrics in Prometheus text format |
 
 ### Metric Types
 
@@ -113,8 +118,8 @@ Monotonically increasing value. Use for request counts, error counts, rotation c
 
 ```typescript
 const counter = metrics.counter('rotations_total', 'Total rotation count');
-counter.inc();      // +1
-counter.inc(5);     // +5
+counter.inc(); // +1
+counter.inc(5); // +5
 ```
 
 #### `Gauge`
